@@ -31,8 +31,8 @@ What this script does
 
 Usage
 -----
-    python clean_covid_tweets.py COVID-19_Tweets.csv
-    python clean_covid_tweets.py COVID-19_Tweets.csv -o cleaned_tweets.csv --keep-duplicates
+    python src/preprocessing/clean_covid_tweets.py COVID-19_Tweets.csv
+    python src/preprocessing/clean_covid_tweets.py COVID-19_Tweets.csv -o cleaned_tweets.csv --keep-duplicates
 """
 
 import argparse
@@ -43,10 +43,11 @@ from pathlib import Path
 import pandas as pd
 
 # --------------------------------------------------------------------------- #
-# File locations - edit these if you move the data
+# File locations
 # --------------------------------------------------------------------------- #
-INPUT_PATH = Path("/home/james/Documents/DAT6004_WRIT1/COVID-19_Tweets.csv")
-OUTPUT_PATH = INPUT_PATH.with_name("COVID-19_Tweets_clean.csv")  # saved alongside the raw file
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+INPUT_PATH = PROJECT_ROOT / "data" / "raw" / "COVID-19_Tweets.csv"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "COVID-19_Tweets_clean.csv"
 
 # --------------------------------------------------------------------------- #
 # Lookup tables

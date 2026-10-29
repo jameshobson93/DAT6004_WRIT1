@@ -9,6 +9,7 @@ from networkx.algorithms import community
 SOURCE_COLUMN = "Source node"
 TARGET_COLUMN = "Target node"
 SENTIMENT_COLUMN = "sentiment_compound"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _unique_values(values):
@@ -16,8 +17,9 @@ def _unique_values(values):
 
 
 def _load_edges():
-    sentiment_file = Path("covid19_edges_with_sentiment.xlsx")
-    original_file = Path("covid19_edges.xlsx")
+    processed_dir = PROJECT_ROOT / "data" / "processed"
+    sentiment_file = processed_dir / "covid19_edges_with_sentiment.xlsx"
+    original_file = processed_dir / "covid19_edges.xlsx"
 
     input_file = sentiment_file if sentiment_file.exists() else original_file
     if not input_file.exists():
@@ -114,7 +116,7 @@ def _calculate_pagerank(graph, alpha=0.85, max_iter=100, tolerance=1e-6):
     raise nx.PowerIterationFailedConvergence(max_iter)
 
 
-def analyze_network_structure(output_dir="."):
+def analyze_network_structure(output_dir=PROJECT_ROOT / "output" / "network"):
     print("Loading edge list...")
     input_file, edges_df, dropped_rows = _load_edges()
     print(f"Using {input_file} ({len(edges_df):,} valid edge records).")

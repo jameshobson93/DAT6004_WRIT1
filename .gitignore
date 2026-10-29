@@ -1,1 +1,7 @@
 *.csv
+.venv/
+__pycache__/
+*.py[cod]
+*.tmp
+.~lock.*#
+~$*

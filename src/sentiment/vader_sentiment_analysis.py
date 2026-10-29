@@ -1,17 +1,23 @@
-import pandas as pd
+from pathlib import Path
+
 import nltk
+import pandas as pd
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 
 # Download the VADER lexicon 
 nltk.download('vader_lexicon')
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 def process_sentiment_and_merge():
     print("Loading data...")
     # Load the tweets from the specific sheet
-    tweets_df = pd.read_excel('COVID-19_Tweets_expanded_policy_filter_tokenised.xlsx', sheet_name='Expanded_Filter')
+    tweets_path = PROJECT_ROOT / 'data' / 'processed' / 'COVID-19_Tweets_expanded_policy_filter_tokenised.xlsx'
+    tweets_df = pd.read_excel(tweets_path, sheet_name='Expanded_Filter')
     
     # Load the network edges
-    edges_df = pd.read_excel('covid19_edges.xlsx')
+    edges_path = PROJECT_ROOT / 'data' / 'processed' / 'covid19_edges.xlsx'
+    edges_df = pd.read_excel(edges_path)
 
     # Initialize VADER sentiment analyzer
     sid = SentimentIntensityAnalyzer()
@@ -40,7 +46,7 @@ def process_sentiment_and_merge():
     updated_edges_df = pd.merge(edges_df, sentiment_data_to_merge, on='Source row', how='left')
 
     # Export the final dataset
-    output_filename = 'covid19_edges_with_sentiment.xlsx'
+    output_filename = PROJECT_ROOT / 'data' / 'processed' / 'covid19_edges_with_sentiment.xlsx'
     updated_edges_df.to_excel(output_filename, index=False)
     
     print(f"Success! Network edges with sentiment scores have been saved to '{output_filename}'.")

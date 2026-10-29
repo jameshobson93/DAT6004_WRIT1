@@ -20,8 +20,7 @@ Steps
   9. Optional CSV export of node metrics and date-corrected edges
 
 Usage
-  python covid19_network_analysis.py --edges covid19_edges.xlsx \
-      --nodes covid19_nodes.xlsx --outdir output [--export] [--seed 42]
+  python src/network/covid19_network_analysis.py [--export] [--seed 42]
 
 Requirements: pandas, openpyxl, numpy, networkx (>= 2.8), matplotlib
 
@@ -41,6 +40,8 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 pd.set_option("display.width", 250)
 pd.set_option("display.max_columns", None)
@@ -609,15 +610,24 @@ def export_tables(metrics, membership, edges, outdir):
 
 def main():
     parser = argparse.ArgumentParser(description="COVID-19 tweet network analysis")
-    parser.add_argument("--edges", default="covid19_edges.xlsx")
-    parser.add_argument("--nodes", default="covid19_nodes.xlsx")
-    parser.add_argument("--outdir", default="output")
+    parser.add_argument(
+        "--edges",
+        default=str(PROJECT_ROOT / "data" / "processed" / "covid19_edges.xlsx"),
+    )
+    parser.add_argument(
+        "--nodes",
+        default=str(PROJECT_ROOT / "data" / "processed" / "covid19_nodes.xlsx"),
+    )
+    parser.add_argument("--outdir", default=str(PROJECT_ROOT / "output"))
     parser.add_argument("--seed", type=int, default=42, help="Louvain seed")
     parser.add_argument("--export", action="store_true",
                         help="Write node_metrics.csv and edges_dates_fixed.csv")
     args = parser.parse_args()
-    outdir = Path(args.outdir)
-    outdir.mkdir(parents=True, exist_ok=True)
+    output_root = Path(args.outdir)
+    network_dir = output_root / "network"
+    temporal_dir = output_root / "temporal"
+    network_dir.mkdir(parents=True, exist_ok=True)
+    temporal_dir.mkdir(parents=True, exist_ok=True)
 
     edges, nodes = load_data(args.edges, args.nodes)
     G, interactions = build_graph(edges, nodes)
@@ -630,10 +640,10 @@ def main():
 
     section("6. FIGURES AND EXPORTS")
     plot_network(U, wcc, comms, membership, modularity, metrics, comps,
-                 outdir / "covid19_network_structure.png")
-    plot_topic_trends(topic_share, outdir / "covid19_topic_trends.png")
+                 network_dir / "covid19_network_structure.png")
+    plot_topic_trends(topic_share, temporal_dir / "covid19_topic_trends.png")
     if args.export:
-        export_tables(metrics, membership, edges, outdir)
+        export_tables(metrics, membership, edges, network_dir)
 
 
 if __name__ == "__main__":

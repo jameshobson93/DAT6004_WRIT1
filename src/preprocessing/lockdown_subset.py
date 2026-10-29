@@ -26,9 +26,10 @@ from pathlib import Path
 import pandas as pd
 
 # --------------------------------------------------------------------------- #
-# File locations - edit these if you move the data
+# File locations
 # --------------------------------------------------------------------------- #
-INPUT_PATH = Path("/home/james/Documents/DAT6004_WRIT1/COVID-19_Tweets_clean.csv")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+INPUT_PATH = PROJECT_ROOT / "data" / "processed" / "COVID-19_Tweets_clean.csv"
 OUTPUT_DIR = INPUT_PATH.parent
 
 # --------------------------------------------------------------------------- #
